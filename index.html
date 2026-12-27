@@ -1,0 +1,20 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GeoPiste</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/mapillary-js@4.1.2/dist/mapillary.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<header><b>GeoPiste</b><span id="etat"></span><span id="chrono"></span></header>
+<main>
+<section id="vue"><div id="mly"></div><div id="charge" hidden>Recherche d’un lieu…</div><button id="retour">Revenir au départ</button></section>
+<aside><div id="carte"></div><p id="resultat" aria-live="polite">Cliquez sur la carte pour placer votre repère.</p><button id="action" disabled>Valider</button></aside>
+</main>
+<dialog id="accueil"><h1>GeoPiste</h1><p>Cinq lieux, une carte. Trouvez où vous êtes.</p>
+<label>Carte <select id="mode"><option value="monde">Monde</option></select></label>
+<label>Joueurs <select id="groupe"><option value="">Seul</option><option value="creer">Créer une room</option><option value="rejoindre">Rejoindre une room</option></select></label>
+<div id="champs" hidden><label>Pseudo <input id="pseudo" maxlength="16"></label><label>Équipe <select id="equipe"><option>Turquoise</option><option>Orange</option><option>Violet</option><option>Jaune</option></select></label><label id="ligneCode">Code de la room <input id="code" maxlength="5"></label></div>
+<label>Temps <select id="temps"><option value="0">Sans limite</option><option value="120">2 minutes par manche</option></select></label>
+<label>Jeton Mapillary <input id="jeton" type="password" placeholder="MLY|…" autocomplete="off"></label>
+<small>Le jeton reste dans ce navigateur.</small><p id="erreur" role="alert"></p><button id="jouer">Jouer</button></dialog>
+<script src="https://unpkg.com/mapillary-js@4.1.2/dist/mapillary.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script type="module" src="jeu.js"></script></body></html>

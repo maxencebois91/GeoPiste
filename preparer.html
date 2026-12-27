@@ -1,0 +1,12 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Préparer le lien</title>
+<style>body{font-family:system-ui,sans-serif;max-width:560px;margin:auto;padding:20px;background:#0b1730;color:#fff;line-height:1.5}input,textarea,button{width:100%;box-sizing:border-box;padding:10px;font:inherit;margin:6px 0}</style></head><body>
+<h1>Préparer le lien des élèves</h1>
+<label>Votre jeton Mapillary <input id="jeton" type="password" autocomplete="off"></label><button id="go">Créer</button><p id="msg" role="alert"></p>
+<label>1. Contenu à coller dans jeton.js <textarea id="fichier" rows="4" readonly></textarea></label>
+<label>2. Lien à envoyer aux élèves <textarea id="lien" rows="3" readonly></textarea></label>
+<script type="module">
+import {chiffrer} from './secret.js';
+const $=i=>document.getElementById(i);
+$('go').onclick=async()=>{const j=$('jeton').value.trim();if(!j.startsWith('MLY|'))return $('msg').textContent='Le jeton doit commencer par MLY|';
+ const{secret,boite}=await chiffrer(j);$('fichier').value=`export default '${boite}';`;$('lien').value=new URL('./',location.href).href+'#'+secret;$('msg').textContent='Gardez le lien : faites les étapes 1 et 2 avec ce même essai.'};
+</script></body></html>
