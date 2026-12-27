@@ -9,16 +9,23 @@ const $=id=>document.getElementById(id),el=(tag,texte)=>Object.assign(document.c
 const COULEURS={Turquoise:'#2ee6c5',Orange:'#ff9f43',Violet:'#b28dff',Jaune:'#ffd93d'},uid=Math.random().toString(36).slice(2,10);
 let viewer,token,partie,salle,manche,total,lieu,choix,phase='',minuteur,sondage,partage=false;
 try{$('jeton').value=localStorage.jeton||''}catch{}
-if(boite&&location.hash)try{$('jeton').value=await dechiffrer(boite,location.hash.slice(1));partage=true;$('jeton').closest('label').hidden=true;document.querySelector('#accueil small').hidden=true}catch{}
+const champ=$('jeton').closest('label'),note=document.querySelector('#accueil small');
+if(boite){let secret=location.hash.slice(1);try{secret=secret||localStorage.secret}catch{}
+ if(secret)try{$('jeton').value=await dechiffrer(boite,secret);partage=true;localStorage.secret=secret}catch{}}
+champ.hidden=note.hidden=!!$('jeton').value;
 const carte=L.map('carte',{worldCopyJump:true}).setView([20,0],1),calque=L.layerGroup().addTo(carte);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(carte);
 new ResizeObserver(()=>carte.invalidateSize()).observe($('carte'));
 const barre=el('div'),fiche=el('div'),equipes=el('p');barre.id='barre';fiche.id='indices';barre.hidden=fiche.hidden=true;$('resultat').before(barre);$('resultat').after(equipes,fiche);
 const point=(p,c,nom)=>{const m=L.circleMarker(p,{radius:8,color:'#0b1730',weight:3,fillColor:c,fillOpacity:1}).addTo(calque);if(nom)m.bindTooltip(el('span',nom),{permanent:true})};
 carte.on('click',e=>{if(phase!=='jeu')return;choix=e.latlng.wrap();calque.clearLayers();point(choix,'#2ee6c5');$('action').disabled=false});
-$('groupe').onchange=()=>{const g=$('groupe').value;$('champs').hidden=!g;$('ligneCode').hidden=g!=='rejoindre';$('mode').disabled=$('temps').disabled=g==='rejoindre'};
-listePays().then(l=>l.forEach(([c,n])=>$('mode').add(new Option(n,c)))).catch(()=>$('erreur').textContent='Liste des pays indisponible.');
-function accueil(msg=''){clearInterval(minuteur);clearInterval(sondage);phase='';$('charge').hidden=true;$('erreur').textContent=msg;if(!$('accueil').open)$('accueil').showModal()}
+$('groupe').onchange=()=>{const g=$('groupe').value;$('champs').hidden=!g;$('ligneCode').hidden=g!=='rejoindre';recherche.disabled=$('mode').disabled=$('temps').disabled=g==='rejoindre'};
+const recherche=Object.assign(el('input'),{type:'search',placeholder:'Rechercher un pays…',ariaLabel:'Rechercher un pays'});$('mode').closest('label').before(recherche);
+const simple=t=>t.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();let pays=[];
+recherche.oninput=()=>{const q=simple(recherche.value.trim()),t=pays.filter(([,n])=>simple(n).includes(q)).sort((a,b)=>simple(b[1]).startsWith(q)-simple(a[1]).startsWith(q));
+ $('mode').replaceChildren(new Option('Monde','monde'),...t.map(([c,n])=>new Option(n,c)));if(q&&t.length)$('mode').selectedIndex=1};
+listePays().then(l=>{pays=l;recherche.oninput()}).catch(()=>$('erreur').textContent='Liste des pays indisponible.');
+function accueil(msg=''){clearInterval(minuteur);clearInterval(sondage);phase='';$('charge').hidden=true;$('erreur').textContent=msg;if(msg.startsWith('Jeton'))champ.hidden=note.hidden=false;if(!$('accueil').open)$('accueil').showModal()}
 $('accueil').oncancel=e=>e.preventDefault();
 const message=e=>({JETON:'Jeton refusé par Mapillary.',QUOTA:'Quota atteint, réessayez plus tard.',VIDE:'Pas assez d’images 360° pour cette carte. Essayez un autre pays.',BASE:'La base des rooms refuse la connexion.'}[e.message]||'Chargement impossible. Vérifiez la connexion.');
 $('jouer').onclick=async()=>{
@@ -79,4 +86,4 @@ $('action').onclick=async()=>{
 };
 $('retour').onclick=()=>lieu&&viewer.moveTo(lieu.id).catch(()=>{});
 addEventListener('resize',()=>viewer?.resize());addEventListener('hashchange',()=>location.reload());
-accueil(boite&&!partage?'Lien incomplet : demandez le lien à votre professeur.':'');
+accueil(boite&&!$('jeton').value?'Lien incomplet : demandez le lien à votre professeur.':'');
